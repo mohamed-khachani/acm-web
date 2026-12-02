@@ -1,0 +1,53 @@
+# ACM-UPM
+
+Web de la asociación en Astro 7 y Tailwind CSS 4. API Python/FastAPI y persistencia SQLite. Sin formularios externos, analítica ni cookies. El contenido parte de las páginas descargadas en `../tool/downloaded`; las fotos y el cartel son los originales. Las fechas históricas se muestran como archivo, sin inventar próximas convocatorias.
+
+## Desarrollo
+
+Node 22.12+ y Python 3.11+.
+
+```sh
+npm install
+python3 -m venv .venv
+.venv/bin/pip install -r backend/requirements.txt
+```
+
+En dos terminales, desde la raíz:
+
+```sh
+.venv/bin/uvicorn backend.main:app --reload --host 127.0.0.1 --port 8000
+```
+
+```sh
+npm run dev
+```
+
+Abre http://127.0.0.1:4321. Astro reenvía `/api` a FastAPI durante el desarrollo. El formulario guarda las solicitudes en `backend/data/registrations.sqlite3`; devuelve una referencia solo después de confirmar la escritura. No envía correos automáticos ni confirma la admisión como miembro.
+
+## Validación
+
+```sh
+npm run check
+npm run build
+.venv/bin/python -m pytest backend/tests -q
+```
+
+## Producción
+
+`npm run build` genera `dist/`. Sirve esos archivos con Nginx y ejecuta FastAPI como un servicio separado. El mismo dominio debe enviar `/api/` al backend. Ejemplo en `deploy/nginx.conf`. La base de datos debe estar en un volumen persistente con permisos restringidos; configura `DATABASE_PATH` con una ruta absoluta. No incluyas la base de datos ni sus copias en Git o dentro de `dist`.
+
+Configura `ALLOWED_ORIGINS` con el origen HTTPS real (sin barra final). Las variables del backend se pasan por el entorno del servicio: los archivos `.env.example` solo son ejemplos, no se cargan automáticamente. Si la API usa otro dominio, establece `PUBLIC_API_URL` antes de compilar Astro y añade el dominio del frontend a `ALLOWED_ORIGINS`.
+
+Activa TLS en el proxy, limita peticiones y tamaño del cuerpo. Para un solo proceso Uvicorn, el límite de diez intentos por IP cada diez minutos vive en memoria; se reinicia al reiniciar el proceso. Si escalas a varios procesos, usa un limitador compartido en el proxy. Confía las cabeceras de proxy únicamente a la IP del proxy real (`--forwarded-allow-ips`).
+
+No hay endpoint público para listar solicitudes. El equipo autorizado puede consultar SQLite en el servidor:
+
+```sh
+sqlite3 /ruta/privada/registrations.sqlite3 'SELECT reference, first_name, last_name, email, studies, interests, created_at FROM inscriptions;'
+```
+
+Haz copias de seguridad cifradas del volumen y aplica una política de retención. Para eliminar una solicitud usa una consulta parametrizada desde una herramienta local de administración. El alta se almacena como solicitud pendiente; la gestión de miembros y los correos quedan fuera de esta mini API.
+
+## Contenido y publicación
+
+Grupos: `src/data/groups.ts`. Páginas: `src/pages`. Estilos: `src/styles/global.css`. No se da por vigente la coordinación antigua de los SIGs. Antes de publicar, la asociación debe verificar sus enlaces, los grupos activos y completar o validar la información del responsable y la conservación en la página de privacidad conforme a su funcionamiento real. No se ha desplegado ningún servicio ni habilitado la recogida pública de datos.

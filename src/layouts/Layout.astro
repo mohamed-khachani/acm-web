@@ -1,0 +1,13 @@
+---
+import '../styles/global.css';
+interface Props { title?: string; description?: string }
+const { title = 'ACM UPM · La informática se comparte', description = 'La comunidad de estudiantes de informática de la UPM. Talleres, proyectos y grupos de interés desde 1983. Únete gratis a ACM-UPM.' } = Astro.props;
+const path = Astro.url.pathname;
+---
+<!doctype html><html lang="es"><head><meta charset="UTF-8"/><meta name="viewport" content="width=device-width"/><meta name="description" content={description}/><meta name="theme-color" content="#101214"/><title>{title}</title><link rel="icon" href="/favicon.svg" type="image/svg+xml"/></head><body>
+<a class="skip" href="#contenido">Saltar al contenido</a>
+<header class="header"><a class="brand" href="/" aria-label="ACM UPM, inicio"><span class="brand-symbol"><b>acm</b></span><span class="brand-name">UPM<span>STUDENT CHAPTER</span></span></a><button class="menu-toggle" aria-label="Abrir menú" aria-expanded="false" aria-controls="navigation">Menú <span>＋</span></button><nav id="navigation" aria-label="Principal"><a href="/sobre-nosotros/" aria-current={path.startsWith('/sobre') ? 'page' : undefined}>La asociación</a><a href="/sigs/" aria-current={path.startsWith('/sigs') ? 'page' : undefined}>Grupos de interés</a><a href="/actividades/" aria-current={path.startsWith('/actividades') ? 'page' : undefined}>Actividades</a><a href="/contacto/" aria-current={path.startsWith('/contacto') ? 'page' : undefined}>Contacto</a><a class="button small" href="/unete/">Únete a ACM <span>＋</span></a></nav></header>
+<main id="contenido"><slot/></main>
+<footer class="footer"><div class="footer-top"><a class="brand" href="/"><span class="brand-symbol"><b>acm</b></span><span class="brand-name">UPM<span>STUDENT CHAPTER</span></span></a><p>La informática es mejor<br/>cuando se comparte.</p><div><a href="https://github.com/acm-upm">GitHub</a><a href="https://www.instagram.com/acmupm/">Instagram</a><a href="https://t.me/acmupm">Telegram</a><a href="https://www.youtube.com/user/acmfiupm/videos">YouTube</a></div></div><div class="footer-bottom"><span>© {new Date().getFullYear()} ACM-UPM · Hecha para compartir.</span><span>ETSIINF · Universidad Politécnica de Madrid</span><a href="/privacidad/">Privacidad</a></div></footer>
+<script>const toggle=document.querySelector<HTMLButtonElement>('.menu-toggle'); const nav=document.querySelector('#navigation');toggle?.addEventListener('click',()=>{const open=toggle.getAttribute('aria-expanded')!=='true';toggle.setAttribute('aria-expanded',String(open));nav?.classList.toggle('open',open);});</script>
+</body></html>

@@ -1,0 +1,11 @@
+node_modules/
+dist/
+.astro/
+.venv/
+__pycache__/
+*.sqlite3
+*.sqlite3-*
+.env
+.pytest_cache/
+public/
+deploy/
