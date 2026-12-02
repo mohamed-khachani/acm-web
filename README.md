@@ -22,7 +22,25 @@ En dos terminales, desde la raíz:
 npm run dev
 ```
 
-Abre http://127.0.0.1:4321. Astro reenvía `/api` a FastAPI durante el desarrollo. El formulario guarda las solicitudes en `backend/data/registrations.sqlite3`; devuelve una referencia solo después de confirmar la escritura. No envía correos automáticos ni confirma la admisión como miembro.
+Abre http://127.0.0.1:4321. Astro reenvía `/api` a FastAPI durante el desarrollo. El formulario por preguntas verifica primero el correo con un OTP y guarda las solicitudes en `backend/data/registrations.sqlite3`; devuelve una referencia solo después de confirmar la escritura. La recepción de una solicitud no confirma la admisión como miembro.
+
+## Correo y OTP
+
+Configura `SMTP_HOST`, `SMTP_PORT`, `SMTP_SECURITY` (`starttls` o `ssl`), `SMTP_FROM`, `SMTP_USER` y `SMTP_PASSWORD` en el entorno del backend. Los nombres están documentados en `backend/.env.example`. Para desarrollo puedes crear `backend/.env` (ignorado por Git) y arrancar con:
+
+```sh
+.venv/bin/uvicorn backend.main:app --reload --env-file backend/.env --host 127.0.0.1 --port 8000
+```
+
+Necesitas las credenciales de un servicio SMTP que permita enviar desde el remitente elegido. Sin configuración de correo la API devuelve un error claro y no simula un envío correcto. Para probar con un capturador de correo local puedes usar `SMTP_SECURITY=plain`, solo permitido con `SMTP_HOST=localhost` o `127.0.0.1`, y el puerto del capturador.
+
+Los códigos son de seis cifras, caducan a los diez minutos y permiten cinco intentos. El reenvío requiere esperar un minuto y está limitado a cinco mensajes por correo y hora. Cada nuevo código invalida el anterior. La confirmación sirve durante una hora para completar el formulario y se consume al guardar. Códigos y tokens se almacenan mediante hashes; la API nunca devuelve el código ni lo escribe en logs. Los desafíos viven en SQLite y sobreviven a los reinicios. Se purgan los desafíos de más de 24 horas cuando se solicita un nuevo código.
+
+Las pruebas interceptan el transporte de correo y usan una base de datos temporal; no envían emails reales. Verifican el flujo, caducidad, límites, reenvíos, vinculación del token al correo, consumo del token y la construcción del mensaje SMTP con TLS.
+
+## Idioma y apariencia
+
+El selector ES/EN traduce el contenido en la propia página y mantiene las respuestas del formulario. Las traducciones viven en `src/scripts/i18n.ts`; añade la traducción correspondiente al cambiar un texto. Idioma y tema se recuerdan en `localStorage`. El tema inicial respeta la preferencia del sistema; el botón revela el nuevo tema con una transición circular desde su posición. La terminal y los símbolos del fondo respetan `prefers-reduced-motion`.
 
 ## Validación
 
@@ -46,7 +64,7 @@ No hay endpoint público para listar solicitudes. El equipo autorizado puede con
 sqlite3 /ruta/privada/registrations.sqlite3 'SELECT reference, first_name, last_name, email, studies, interests, created_at FROM inscriptions;'
 ```
 
-Haz copias de seguridad cifradas del volumen y aplica una política de retención. Para eliminar una solicitud usa una consulta parametrizada desde una herramienta local de administración. El alta se almacena como solicitud pendiente; la gestión de miembros y los correos quedan fuera de esta mini API.
+Haz copias de seguridad cifradas del volumen y aplica una política de retención. Para eliminar una solicitud usa una consulta parametrizada desde una herramienta local de administración. El alta se almacena como solicitud pendiente; la gestión posterior de miembros queda fuera de esta mini API.
 
 ## Contenido y publicación
 
