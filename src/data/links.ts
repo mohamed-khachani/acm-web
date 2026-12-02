@@ -13,3 +13,9 @@ export const mapLinks = {
   embed: `https://maps.google.com/maps?q=${encodeURIComponent(links.mapQuery)}&output=embed`,
   open: `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(links.mapQuery)}`,
 };
+
+// Text shown under each contact icon; update it alongside the relevant link.
+export const contactDetails = {
+  telegram: '@acmupm', instagram: '@acmupm', github: 'acm-upm',
+  youtube: 'ACM FI UPM', twitch: 'ACM UPM',
+} as const;

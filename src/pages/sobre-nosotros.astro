@@ -10,7 +10,29 @@ import Layout from '../layouts/Layout.astro';
     <div class="university-band"><span class="university-monogram">UPM<span>ETSIINF</span></span><p>Universidad Politécnica de Madrid<br/><strong>Campus de Montegancedo</strong></p><p>Desde 1983, llevando la curiosidad<br/>más allá de las aulas.</p></div>
     <section class="about-story section"><div><p class="eyebrow">UN PUNTO DE ENCUENTRO</p><h2>Una asociación<br/>con historia y ganas.</h2></div><div><p>El capítulo de estudiantes de ACM en nuestra escuela se fundó en 1983. Formamos parte de la Association for Computing Machinery, una comunidad internacional dedicada a la informática como ciencia y profesión.</p><p>Aquí lo vivimos a nuestra manera: organizamos charlas y talleres, compartimos proyectos y nos reunimos en la Sala de Asociaciones de la ETSIINF, en el campus de Montegancedo.</p></div></section>
     <section class="about-values"><article><span class="value-code" aria-hidden="true">{'learn()'}</span><h2>El conocimiento circula.</h2><p>Desarrollo web, programación competitiva, impresión 3D, Python, ciberseguridad… Los temas los proponemos entre todos.</p><p>Tenemos una biblioteca de informática y colaboramos con la escuela, la delegación y otras asociaciones en iniciativas como TryIT.</p></article><article><span class="value-code" aria-hidden="true">{'build()'}</span><h2>Siempre hay algo en lo que ayudar.</h2><p>Dar una charla, organizar un taller, cuidar las redes o proponer un proyecto. No hace falta tener experiencia para aportar; las ganas también cuentan.</p><p>Ven con una idea a medias. Aquí puedes encontrar con quién darle forma.</p></article></section>
-    <section class="about-faq section"><div><p class="eyebrow">ANTES DE PASARTE</p><h2>Empieza por<br/>donde quieras.</h2><p>Puedes venir a charlas y talleres sin inscribirte.</p><a class="text-link" href="/contacto/">Pásate a saludar <span>＋</span></a></div><div class="faq"><details><summary>¿Tengo que saber programar?</summary><p>No. La asociación es un espacio para aprender y compartir. Puedes empezar con curiosidad y encontrar personas con intereses parecidos.</p></details><details><summary>¿Cómo puedo participar?</summary><p>Acércate a una actividad abierta, inscríbete en la asociación o propón algo que quieras compartir. Tú eliges por dónde empezar.</p></details><details><summary>¿Puedo ir a una charla sin ser miembro?</summary><p>Sí. Nuestras charlas y talleres abiertos son de libre asistencia. Para participar en un SIG, te pedimos que te inscribas en la asociación.</p></details></div></section>
+    <section class="about-faq section"><div><p class="eyebrow">ANTES DE PASARTE</p><h2>Empieza por<br/>donde quieras.</h2><p>Puedes venir a charlas y talleres sin inscribirte.</p><a class="text-link" href="/contacto/">Pásate a saludar <span>＋</span></a></div><div class="faq"><details><summary><span>¿Tengo que saber programar?</span><span class="faq-toggle" aria-hidden="true">＋</span></summary><div class="faq-answer"><p>No. La asociación es un espacio para aprender y compartir. Puedes empezar con curiosidad y encontrar personas con intereses parecidos.</p></div></details><details><summary><span>¿Cómo puedo participar?</span><span class="faq-toggle" aria-hidden="true">＋</span></summary><div class="faq-answer"><p>Acércate a una actividad abierta, inscríbete en la asociación o propón algo que quieras compartir. Tú eliges por dónde empezar.</p></div></details><details><summary><span>¿Puedo ir a una charla sin ser miembro?</span><span class="faq-toggle" aria-hidden="true">＋</span></summary><div class="faq-answer"><p>Sí. Nuestras charlas y talleres abiertos son de libre asistencia. Para participar en un SIG, te pedimos que te inscribas en la asociación.</p></div></details></div></section>
   </div>
   <section class="join-banner wrap"><p class="eyebrow">TU SIGUIENTE PROYECTO EMPIEZA AQUÍ</p><h2>Nos falta tu forma<br/>de ver las cosas.</h2><p>Únete gratis. Ven a una charla. Pásate a saludar.<br/>Hay muchas formas de empezar.</p><a class="button light" href="/unete/">Quiero formar parte <span>＋</span></a><span class="banner-mark" aria-hidden="true">{'{}'}</span></section>
 </Layout>
+<script>
+{
+  document.querySelectorAll<HTMLDetailsElement>('.faq details').forEach(details => {
+    const summary = details.querySelector('summary')!;
+    const answer = details.querySelector<HTMLElement>('.faq-answer')!;
+    let animation: Animation | undefined;
+    let closing = false;
+    summary.addEventListener('click', event => {
+      if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+      event.preventDefault();
+      const shouldOpen = !details.open || closing;
+      const from = details.open ? answer.getBoundingClientRect().height : 0;
+      animation?.cancel();
+      closing = !shouldOpen;
+      if (shouldOpen) details.open = true;
+      const to = shouldOpen ? answer.scrollHeight : 0;
+      animation = answer.animate([{ height: `${from}px`, opacity: shouldOpen ? 0 : 1 }, { height: `${to}px`, opacity: shouldOpen ? 1 : 0 }], { duration: 300, easing: 'cubic-bezier(.22, 1, .36, 1)' });
+      animation.onfinish = () => { if (!shouldOpen) details.open = false; closing = false; animation = undefined; };
+    });
+  });
+}
+</script>

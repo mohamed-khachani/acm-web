@@ -1,14 +1,14 @@
 ---
-import { links, mapLinks } from '../data/links';
+import { links, mapLinks, contactDetails } from '../data/links';
 import Layout from '../layouts/Layout.astro';
 
 const channels = [
   { label: 'Correo', detail: links.email, href: `mailto:${links.email}`, icon: 'mail', external: false },
-  { label: 'Telegram', detail: '@acmupm', href: links.telegram, icon: 'telegram', external: true },
-  { label: 'Instagram', detail: '@acmupm', href: links.instagram, icon: 'instagram', external: true },
-  { label: 'GitHub', detail: 'acm-upm', href: links.github, icon: 'github', external: true },
-  { label: 'YouTube', detail: 'ACM FI UPM', href: links.youtube, icon: 'youtube', external: true },
-  { label: 'Twitch', detail: 'ACM UPM', href: links.twitch, icon: 'twitch', external: true },
+  { label: 'Telegram', detail: contactDetails.telegram, href: links.telegram, icon: 'telegram', external: true },
+  { label: 'Instagram', detail: contactDetails.instagram, href: links.instagram, icon: 'instagram', external: true },
+  { label: 'GitHub', detail: contactDetails.github, href: links.github, icon: 'github', external: true },
+  { label: 'YouTube', detail: contactDetails.youtube, href: links.youtube, icon: 'youtube', external: true },
+  { label: 'Twitch', detail: contactDetails.twitch, href: links.twitch, icon: 'twitch', external: true },
 ];
 ---
 <Layout title="Contacto · ACM UPM">

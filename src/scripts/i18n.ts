@@ -2,6 +2,9 @@ export type Language = 'es' | 'en';
 
 // Text-node translations preserve links, emphasis and line breaks while switching in place.
 const english: Record<string, string> = {
+  'Esta web no utiliza cookies propias de analítica ni publicidad. Los enlaces a redes sociales abren servicios externos que aplican sus propias políticas.': 'This website does not use its own analytics or advertising cookies. Social links open external services with their own policies.',
+  'EN PERSONA': 'IN PERSON', 'Pásate a saludar.': 'Drop by and say hello.', 'Abrir en Google Maps': 'Open in Google Maps', 'Mapa de la ETSI Informáticos en Montegancedo': 'Map of ETSI Informáticos in Montegancedo', 'AL OTRO LADO DE LA PANTALLA': 'ON THE OTHER SIDE OF THE SCREEN', 'Estamos en contacto.': 'Let’s stay in touch.', 'Elige el canal que prefieras.': 'Choose the channel that works for you.', 'Correo': 'Email',
+  'El mapa incrustado de Google Maps se carga desde un servicio externo y está sujeto a su propia política de privacidad y cookies.': 'The embedded Google Map loads from an external service and is subject to its own privacy and cookie policy.',
   'Las personas detrás de': 'The people behind',
   'Las solicitudes se guardan en la base de datos del servidor de la asociación y se generan copias CSV para gestionarlas. No se envían a Google Forms ni se publican en la web. El acceso debe quedar limitado a las personas encargadas de gestionar las inscripciones.': 'Requests are stored in the association’s server database and CSV copies are generated to manage them. They are not sent to Google Forms or published on the website. Access is restricted to people managing registrations.',
   'Hardware, cablecitos y arduinos.': 'Hardware, wires and Arduinos.', 'Desarrollo web': 'Web development', 'Inteligencia Artificial': 'Artificial intelligence', 'Programación Competitiva': 'Competitive programming', 'Astronomía + Ingeniería': 'Astronomy + Engineering', 'Impresión 3D': '3D printing',
@@ -45,8 +48,8 @@ export function initializeLanguage() {
     if (node.parentElement?.closest('script, style, [data-live], [aria-hidden="true"], input, textarea')) continue;
     if (node.textContent?.trim()) texts.push({node: node as Text, source: node.textContent});
   }
-  document.querySelectorAll('[aria-label], [placeholder], img[alt]').forEach(element => {
-    for (const name of ['aria-label', 'placeholder', 'alt']) { const source = element.getAttribute(name); if (source) attributes.push({element, name, source}); }
+  document.querySelectorAll('[aria-label], [placeholder], img[alt], iframe[title]').forEach(element => {
+    for (const name of ['aria-label', 'placeholder', 'alt', 'title']) { const source = element.getAttribute(name); if (source) attributes.push({element, name, source}); }
   });
   const originalTitle = document.title;
   const apply = (language: Language) => {
