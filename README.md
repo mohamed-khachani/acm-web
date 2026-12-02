@@ -24,6 +24,12 @@ npm run dev
 
 Abre http://127.0.0.1:4321. Astro reenvía `/api` a FastAPI durante el desarrollo. El formulario por preguntas verifica primero el correo con un OTP y guarda las solicitudes en `backend/data/registrations.sqlite3`; devuelve una referencia solo después de confirmar la escritura. La recepción de una solicitud no confirma la admisión como miembro.
 
+## Exportación CSV
+
+La API genera automáticamente copias CSV de las inscripciones verificadas en `backend/data/csv/` (o en `CSV_DIRECTORY`). `CSV_MAX_LINES` configura el número máximo de líneas por archivo **incluyendo la cabecera**; el valor predeterminado es 1000 y el mínimo es 2. Al alcanzar el límite se crea `inscripciones-0002.csv`, y así sucesivamente. Las siete opciones elegidas se guardan en la columna `interests`, separadas por comas. Cada archivo se escribe con UTF-8 y BOM para facilitar su apertura en Excel.
+
+SQLite sigue siendo la fuente de datos: los archivos numerados se regeneran al guardar y arrancar la API, y pueden reemplazarse o eliminarse si dejan de ser necesarios al cambiar el límite. No los edites como registro principal. El exportador normaliza saltos de línea y protege los campos que podrían interpretarse como fórmulas de hoja de cálculo. Los CSV contienen datos personales: mantén su directorio fuera del directorio público, restringe su acceso y haz copias de seguridad junto con SQLite. Si falla una exportación tras guardar, se registra el error y se reintenta en el siguiente alta o reinicio.
+
 ## Correo y OTP
 
 Configura `SMTP_HOST`, `SMTP_PORT`, `SMTP_SECURITY` (`starttls` o `ssl`), `SMTP_FROM`, `SMTP_USER` y `SMTP_PASSWORD` en el entorno del backend. Los nombres están documentados en `backend/.env.example`. Para desarrollo puedes crear `backend/.env` (ignorado por Git) y arrancar con:
@@ -68,4 +74,6 @@ Haz copias de seguridad cifradas del volumen y aplica una política de retenció
 
 ## Contenido y publicación
 
-Grupos: `src/data/groups.ts`. Páginas: `src/pages`. Estilos: `src/styles/global.css`. No se da por vigente la coordinación antigua de los SIGs. Antes de publicar, la asociación debe verificar sus enlaces, los grupos activos y completar o validar la información del responsable y la conservación en la página de privacidad conforme a su funcionamiento real. No se ha desplegado ningún servicio ni habilitado la recogida pública de datos.
+Grupos: `src/data/groups.ts`. Opciones del formulario: `src/data/interests.ts` y `ALLOWED_INTERESTS` en `backend/main.py`. Enlaces externos y correo de contacto: `src/data/links.ts`. Páginas: `src/pages`. Estilos: `src/styles/global.css` y `src/styles/enhancements.css`. No se da por vigente la coordinación antigua de los SIGs. Antes de publicar, la asociación debe verificar sus enlaces, los grupos activos y completar o validar la información del responsable y la conservación en la página de privacidad conforme a su funcionamiento real. No se ha desplegado ningún servicio ni habilitado la recogida pública de datos.
+
+El directorio de la junta se configura en `src/data/board.ts`. Cada ficha admite `role`, `name`, `photo`, `linkedin`, `github`, `email` y `website`; los enlaces vacíos no aparecen. Para añadir una foto local, guárdala en `src/assets/`, impórtala al comienzo de ese archivo (por ejemplo, `import foto from '../assets/junta/presidencia.jpg'`) y usa `photo: foto.src`. Los cargos están sin asignar hasta que la asociación indique los nombres y autorice sus fotos y enlaces.

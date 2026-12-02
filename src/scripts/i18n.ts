@@ -2,8 +2,11 @@ export type Language = 'es' | 'en';
 
 // Text-node translations preserve links, emphasis and line breaks while switching in place.
 const english: Record<string, string> = {
+  'Las personas detrás de': 'The people behind',
+  'Las solicitudes se guardan en la base de datos del servidor de la asociación y se generan copias CSV para gestionarlas. No se envían a Google Forms ni se publican en la web. El acceso debe quedar limitado a las personas encargadas de gestionar las inscripciones.': 'Requests are stored in the association’s server database and CSV copies are generated to manage them. They are not sent to Google Forms or published on the website. Access is restricted to people managing registrations.',
   'Hardware, cablecitos y arduinos.': 'Hardware, wires and Arduinos.', 'Desarrollo web': 'Web development', 'Inteligencia Artificial': 'Artificial intelligence', 'Programación Competitiva': 'Competitive programming', 'Astronomía + Ingeniería': 'Astronomy + Engineering', 'Impresión 3D': '3D printing',
-  'La informática va': 'Computing goes', 'más allá del aula.': 'beyond the classroom.',
+  'La informática': 'Computing', 'va más allá del aula.': 'goes beyond the classroom.',
+  'Directorio': 'Directory', 'LA JUNTA': 'THE BOARD', 'Las personas detrás de ACM-UPM.': 'The people behind ACM-UPM.', 'Una asociación hecha por estudiantes, para estudiantes. Conoce a quienes ayudan a que todo esto suceda.': 'An association made by students, for students. Meet the people who help make it happen.', 'Presidencia': 'President', 'Vicepresidencia': 'Vice President', 'Secretaría': 'Secretary', 'Tesorería': 'Treasurer', 'Por confirmar': 'To be announced', 'Contacto del equipo': 'Contact the team', '¿Quieres hablar con alguien de la junta?': 'Want to speak to someone on the board?', 'Escríbenos y te pondremos en contacto con la persona adecuada.': 'Write to us and we’ll put you in touch with the right person.', 'Escríbenos': 'Get in touch', 'Foto pendiente': 'Photo pending', 'Sitio web': 'Website',
   'Nombre completo': 'Full name',
   'Preferencias y confirmación de correo': 'Preferences and email verification', 'Inscripción': 'Registration',
   'Saltar al contenido': 'Skip to content', 'Inicio': 'Home', 'La asociación': 'About us', 'Grupos': 'Groups', 'Grupos de interés': 'Interest groups', 'Actividades': 'Activities', 'Contacto': 'Contact', 'Únete': 'Join us', 'Únete a ACM': 'Join ACM', 'Menú': 'Menu', 'Abrir menú': 'Open menu', 'Principal': 'Main navigation', 'Idioma': 'Language', 'ACM UPM, inicio': 'ACM UPM, home', 'Cambiar a modo claro': 'Switch to light mode', 'Cambiar a modo oscuro': 'Switch to dark mode',
@@ -50,12 +53,21 @@ export function initializeLanguage() {
     document.documentElement.lang = language;
     for (const {node, source} of texts) { const key = source.trim(); node.textContent = language === 'en' ? source.replace(key, english[key] ?? key).replace('Hecha para compartir.', 'Made to be shared.') : source; }
     for (const {element, name, source} of attributes) element.setAttribute(name, language === 'en' ? english[source] ?? source : source);
-    document.title = language === 'en' ? originalTitle.replace('La informática se comparte', 'Computing is for sharing').replace('La asociación', 'About us').replace('Grupos de interés', 'Interest groups').replace('Actividades', 'Activities').replace('Contacto', 'Contact').replace('Privacidad', 'Privacy').replace('Únete a ACM-UPM', 'Join ACM-UPM').replace('Página no encontrada', 'Page not found').replace('Ciberseguridad', 'Cybersecurity').replace('Inteligencia artificial', 'Artificial intelligence').replace('Hardware e impresión 3D', 'Hardware & 3D printing').replace('Web y programación competitiva', 'Web & competitive programming') : originalTitle;
+    document.title = language === 'en' ? originalTitle.replace('La informática se comparte', 'Computing is for sharing').replace('La asociación', 'About us').replace('Grupos de interés', 'Interest groups').replace('Actividades', 'Activities').replace('Directorio', 'Directory').replace('Contacto', 'Contact').replace('Privacidad', 'Privacy').replace('Únete a ACM-UPM', 'Join ACM-UPM').replace('Página no encontrada', 'Page not found').replace('Ciberseguridad', 'Cybersecurity').replace('Inteligencia artificial', 'Artificial intelligence').replace('Hardware e impresión 3D', 'Hardware & 3D printing').replace('Web y programación competitiva', 'Web & competitive programming') : originalTitle;
     document.querySelectorAll<HTMLButtonElement>('[data-language]').forEach(button => button.setAttribute('aria-pressed', String(button.dataset.language === language)));
     try { localStorage.setItem('acm-lang', language); } catch {}
     document.dispatchEvent(new Event('languagechange'));
   };
   let preferred: Language = 'es'; try { preferred = localStorage.getItem('acm-lang') === 'en' ? 'en' : 'es'; } catch {}
   apply(preferred);
-  document.querySelectorAll<HTMLButtonElement>('[data-language]').forEach(button => button.addEventListener('click', () => apply(button.dataset.language === 'en' ? 'en' : 'es')));
+  document.querySelectorAll<HTMLButtonElement>('[data-language]').forEach(button => button.addEventListener('click', () => {
+    const language = button.dataset.language === 'en' ? 'en' : 'es';
+    if (language === getLanguage()) return;
+    apply(language);
+    if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    for (const element of document.querySelectorAll<HTMLElement>('main, .footer')) {
+      element.getAnimations().forEach(animation => animation.cancel());
+      element.animate([{ opacity: .68, transform: 'translateY(4px)' }, { opacity: 1, transform: 'translateY(0)' }], { duration: 260, easing: 'ease-out' });
+    }
+  }));
 }

@@ -1,5 +1,32 @@
 ---
-import { links } from '../data/links';
+import { links, mapLinks } from '../data/links';
 import Layout from '../layouts/Layout.astro';
+
+const channels = [
+  { label: 'Correo', detail: links.email, href: `mailto:${links.email}`, icon: 'mail', external: false },
+  { label: 'Telegram', detail: '@acmupm', href: links.telegram, icon: 'telegram', external: true },
+  { label: 'Instagram', detail: '@acmupm', href: links.instagram, icon: 'instagram', external: true },
+  { label: 'GitHub', detail: 'acm-upm', href: links.github, icon: 'github', external: true },
+  { label: 'YouTube', detail: 'ACM FI UPM', href: links.youtube, icon: 'youtube', external: true },
+  { label: 'Twitch', detail: 'ACM UPM', href: links.twitch, icon: 'twitch', external: true },
+];
 ---
-<Layout title="Contacto · ACM UPM"><div class="wrap"><section class="page-head"><p class="eyebrow">EMPIEZA CON UN HOLA</p><h1>Nos vemos<br/><span class="blue">por la sala.</span></h1><p>¿Una pregunta, una idea para un taller o ganas de conocer a la gente? Escríbenos o pásate a saludar.</p></section><div class="info-grid"><section class="info-card"><h2>En persona</h2><p>Sala de Asociaciones · ETSIINF<br/>Campus de Montegancedo<br/>Universidad Politécnica de Madrid<br/>Boadilla del Monte, Madrid</p><p>No tenemos un horario de atención fijo. Escríbenos antes de venir para encontrarnos.</p><a href={links.map}>Ver el campus en el mapa</a></section><section class="info-card"><h2>Al otro lado de la pantalla</h2><p><a href={`mailto:${links.email}`}>{links.email}</a></p><p><a href={links.telegram}>Telegram · @acmupm</a></p><p><a href={links.instagram}>Instagram · @acmupm</a></p><p><a href={links.youtube}>YouTube · ACM FI UPM</a></p><p><a href={links.twitch}>Twitch · ACM UPM</a></p></section></div></div></Layout>
+<Layout title="Contacto · ACM UPM">
+  <div class="wrap contact-page">
+    <section class="contact-hero"><div><p class="eyebrow"><span class="blue-line"></span> EMPIEZA CON UN HOLA</p><h1>Nos vemos<br/><span class="blue">por la sala.</span></h1></div><p>¿Una pregunta, una idea para un taller o ganas de conocer a la gente? Escríbenos o pásate a saludar.</p></section>
+    <section class="contact-location" aria-labelledby="location-title">
+      <div class="contact-location-copy"><p class="eyebrow">EN PERSONA</p><h2 id="location-title">Pásate a saludar.</h2><p>Sala de Asociaciones · ETSIINF<br/>Campus de Montegancedo<br/>Universidad Politécnica de Madrid<br/>Boadilla del Monte, Madrid</p><p>No tenemos un horario de atención fijo. Escríbenos antes de venir para encontrarnos.</p><a class="text-link" href={mapLinks.open} target="_blank" rel="noopener noreferrer">Abrir en Google Maps <span>＋</span></a></div>
+      <div class="contact-map"><iframe src={mapLinks.embed} title="Mapa de la ETSI Informáticos en Montegancedo" loading="lazy" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe></div>
+    </section>
+    <section class="contact-social" aria-labelledby="channels-title"><div class="contact-section-head"><div><p class="eyebrow">AL OTRO LADO DE LA PANTALLA</p><h2 id="channels-title">Estamos en contacto.</h2></div><p>Elige el canal que prefieras.</p></div><div class="contact-links">{channels.map(channel => <a class="contact-link" href={channel.href} target={channel.external ? '_blank' : undefined} rel={channel.external ? 'noopener noreferrer' : undefined}>
+      <span class={`contact-icon contact-icon-${channel.icon}`} aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+        {channel.icon === 'mail' && <><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m4 7 8 6 8-6"/></>}
+        {channel.icon === 'telegram' && <><path d="m21 4-3 16-5-4-3 3v-4L21 4ZM3 11l18-7-11 11-7-4Z"/></>}
+        {channel.icon === 'instagram' && <><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r=".8" fill="currentColor" stroke="none"/></>}
+        {channel.icon === 'github' && <path d="M8.5 19.5c-4.5 1.4-4.5-2.2-6.2-2.6m12.4 4.1v-3.1c0-.9.1-1.6-.4-2.1 3-.3 6.1-1.5 6.1-6.7a5.2 5.2 0 0 0-1.4-3.6 4.8 4.8 0 0 0-.1-3.5s-1.1-.4-3.7 1.4a12.7 12.7 0 0 0-6.7 0C5.9 1.6 4.8 2 4.8 2a4.8 4.8 0 0 0-.1 3.5 5.2 5.2 0 0 0-1.4 3.6c0 5.2 3.1 6.4 6.1 6.7-.4.4-.5 1-.5 1.7V21"/>}
+        {channel.icon === 'youtube' && <><rect x="2.5" y="5" width="19" height="14" rx="4"/><path d="m10 9 5 3-5 3V9Z"/></>}
+        {channel.icon === 'twitch' && <path d="M5 3h16v12l-4 4h-4l-3 3H7v-3H4V6l1-3Zm5 4v6m6-6v6"/>}
+      </svg></span><span class="contact-link-copy"><strong>{channel.label}</strong><span>{channel.detail}</span></span><span class="contact-link-mark" aria-hidden="true">＋</span>
+    </a>)}</div></section>
+  </div>
+</Layout>

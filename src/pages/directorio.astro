@@ -1,0 +1,29 @@
+---
+import Layout from '../layouts/Layout.astro';
+import { board } from '../data/board';
+import { links } from '../data/links';
+---
+<Layout title="Directorio · ACM UPM" noindex>
+  <div class="wrap">
+    <section class="directory-heading">
+      <div><p class="eyebrow"><span class="blue-line"></span> LA JUNTA</p><h1><span>Las personas detrás de</span> <span class="blue">ACM-UPM.</span></h1></div>
+      <p>Una asociación hecha por estudiantes, para estudiantes. Conoce a quienes ayudan a que todo esto suceda.</p>
+    </section>
+    <div class="board-grid">
+      {board.map(member => <article class="board-card">
+        <div class="board-photo">
+          {member.photo ? <img src={member.photo} alt={member.name ? `${member.name} · ${member.role}` : member.role} loading="lazy"/> : <div class="board-photo-placeholder" aria-label="Foto pendiente"><svg viewBox="0 0 120 120" fill="none" aria-hidden="true"><circle cx="60" cy="43" r="18"/><path d="M26 101c2-20 15-31 34-31s32 11 34 31"/></svg><span>{'{ }'}</span></div>}
+        </div>
+        <div class="board-info"><p class="board-role">{member.role}</p><h2>{member.name || 'Por confirmar'}</h2>
+          {(member.linkedin || member.github || member.email || member.website) && <div class="board-links">
+            {member.linkedin && <a href={member.linkedin} target="_blank" rel="noopener noreferrer" aria-label={`LinkedIn · ${member.name}`}>LinkedIn</a>}
+            {member.github && <a href={member.github} target="_blank" rel="noopener noreferrer" aria-label={`GitHub · ${member.name}`}>GitHub</a>}
+            {member.email && <a href={`mailto:${member.email}`}>Email</a>}
+            {member.website && <a href={member.website} target="_blank" rel="noopener noreferrer">Sitio web</a>}
+          </div>}
+        </div>
+      </article>)}
+    </div>
+    <section class="board-contact"><div><p class="eyebrow">Contacto del equipo</p><h2>¿Quieres hablar con alguien de la junta?</h2><p>Escríbenos y te pondremos en contacto con la persona adecuada.</p></div><a class="button" href={`mailto:${links.email}`}>Escríbenos <span>＋</span></a></section>
+  </div>
+</Layout>

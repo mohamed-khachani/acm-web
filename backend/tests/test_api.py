@@ -20,7 +20,7 @@ def client(tmp_path, monkeypatch):
 
 
 def payload(**changes):
-    return {'first_name': 'Ada', 'last_name': 'Lovelace', 'email': 'ada@example.org', 'studies': 'Informática', 'interests': ['python'], 'consent': True, **changes}
+    return {'first_name': 'Ada', 'last_name': 'Lovelace', 'email': 'ada@example.org', 'studies': 'Informática', 'interests': ['ciberseguridad'], 'consent': True, **changes}
 
 
 def challenge(client, email='ada@example.org'):
@@ -145,3 +145,23 @@ def test_code_expiry_and_verified_proof_expiry(client):
         row = db.execute('SELECT token_hash, code_hash FROM email_challenges WHERE token_hash = ?', (verification.digest(token),)).fetchone()
         assert row['token_hash'] != token and len(row['code_hash']) == 64
     assert client.post('/api/inscriptions', json=payload(verification_token=token)).status_code == 403
+
+
+def test_csv_rotation_and_all_interest_options(client, monkeypatch):
+    import csv
+    monkeypatch.setenv('CSV_MAX_LINES', '2')
+    token = verified(client)
+    choices = ['hardware', 'ciberseguridad', 'desarrollo-web', 'inteligencia-artificial', 'programacion-competitiva', 'astronomia-ingenieria', 'impresion-3d']
+    assert client.post('/api/inscriptions', json=payload(interests=choices, message='=CMD()\nsecond line', verification_token=token)).status_code == 201
+    token = verified(client, 'other@example.org')
+    assert client.post('/api/inscriptions', json=payload(email='other@example.org', verification_token=token)).status_code == 201
+    paths = sorted((main.DB_PATH.parent / 'csv').glob('*.csv'))
+    assert [p.name for p in paths] == ['inscripciones-0001.csv', 'inscripciones-0002.csv']
+    with paths[0].open(encoding='utf-8-sig', newline='') as stream:
+        rows = list(csv.DictReader(stream))
+    assert len(rows) == 1
+    assert all(label in rows[0]['interests'] for label in ('Hardware', 'Ciberseguridad', 'Desarrollo web', 'Inteligencia Artificial', 'Programación Competitiva', 'Astronomía + Ingeniería', 'Impresión 3D'))
+    assert rows[0]['message'] == "'=CMD() second line"
+    assert len(paths[0].read_text(encoding='utf-8-sig').splitlines()) == 2
+    with paths[1].open(encoding='utf-8-sig', newline='') as stream:
+        assert len(list(csv.DictReader(stream))) == 1

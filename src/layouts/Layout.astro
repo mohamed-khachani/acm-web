@@ -2,8 +2,9 @@
 import { links } from '../data/links';
 import '../styles/global.css';
 import '../styles/enhancements.css';
-interface Props { title?: string; description?: string }
-const { title = 'ACM UPM · La informática se comparte', description = 'La comunidad de estudiantes de informática de la Universidad Politécnica de Madrid. Talleres, proyectos y grupos de interés desde 1983.' } = Astro.props;
+import { ClientRouter } from 'astro:transitions';
+interface Props { title?: string; description?: string; noindex?: boolean }
+const { title = 'ACM UPM · La informática se comparte', description = 'La comunidad de estudiantes de informática de la Universidad Politécnica de Madrid. Talleres, proyectos y grupos de interés desde 1983.', noindex = false } = Astro.props;
 const path = Astro.url.pathname;
 ---
 <!doctype html>
@@ -11,7 +12,9 @@ const path = Astro.url.pathname;
   <head>
     <meta charset="UTF-8" /><meta name="viewport" content="width=device-width" />
     <meta name="description" content={description} /><meta name="theme-color" content="#101214" />
+    {noindex && <meta name="robots" content="noindex, nofollow" />}
     <title>{title}</title><link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <ClientRouter fallback="none" />
     <script is:inline>
       try { document.documentElement.dataset.theme = localStorage.getItem('acm-theme') || (matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark'); } catch {}
     </script>
@@ -39,24 +42,36 @@ const path = Astro.url.pathname;
     <footer class="footer"><div class="footer-top"><div><a class="brand" href="/"><span class="brand-symbol"><b>acm</b></span><span class="brand-wordmark">ACM<span>UPM</span></span></a><p class="university-signature">Universidad Politécnica de Madrid<br/>ETSIINF · Campus de Montegancedo</p></div><p>La informática es mejor<br/>cuando se comparte.</p><div class="social-links"><a href={links.github}>GitHub</a><a href={links.instagram}>Instagram</a><a href={links.telegram}>Telegram</a><a href={links.youtube}>YouTube</a></div></div><div class="footer-bottom"><span>© {new Date().getFullYear()} ACM-UPM · Hecha para compartir.</span><span>ETSIINF · Universidad Politécnica de Madrid</span><a href="/privacidad/">Privacidad</a></div></footer>
     <script>
       import { initializeLanguage, t } from '../scripts/i18n';
-      initializeLanguage();
-      const menu = document.querySelector<HTMLButtonElement>('.menu-toggle')!;
-      const nav = document.querySelector('#navigation')!;
-      menu.addEventListener('click', () => { const open = menu.getAttribute('aria-expanded') !== 'true'; menu.setAttribute('aria-expanded', String(open)); nav.classList.toggle('open', open); });
-      document.addEventListener('keydown', (event) => { if (event.key === 'Escape') { menu.setAttribute('aria-expanded', 'false'); nav.classList.remove('open'); } });
-      const root = document.documentElement;
-      const themeButton = document.querySelector<HTMLButtonElement>('.theme-toggle')!;
-      const updateThemeLabel = () => { themeButton.setAttribute('aria-label', t(root.dataset.theme === 'dark' ? 'Cambiar a modo claro' : 'Cambiar a modo oscuro')); themeButton.setAttribute('aria-pressed', String(root.dataset.theme === 'light')); document.querySelector('meta[name="theme-color"]')?.setAttribute('content', root.dataset.theme === 'light' ? '#f6f8fc' : '#101214'); };
-      updateThemeLabel(); document.addEventListener('languagechange', updateThemeLabel);
-      themeButton.addEventListener('click', async () => {
-        if (themeButton.disabled) return;
-        const next = root.dataset.theme === 'dark' ? 'light' : 'dark';
-        const apply = () => { root.dataset.theme = next; try { localStorage.setItem('acm-theme', next); } catch {} updateThemeLabel(); };
-        if (!document.startViewTransition || matchMedia('(prefers-reduced-motion: reduce)').matches) { apply(); return; }
-        themeButton.disabled = true;
-        const box = themeButton.getBoundingClientRect(); const x = box.left + box.width / 2; const y = box.top + box.height / 2;
-        const radius = Math.hypot(Math.max(x, innerWidth - x), Math.max(y, innerHeight - y));
-        try { const transition = document.startViewTransition(apply); await transition.ready; await root.animate({ clipPath: [`circle(0px at ${x}px ${y}px)`, `circle(${radius}px at ${x}px ${y}px)`] }, { duration: 720, easing: 'cubic-bezier(.22,.7,.2,1)', pseudoElement: '::view-transition-new(root)', fill: 'both' }).finished; await transition.finished; } finally { themeButton.disabled = false; }
+      let cleanup: AbortController | undefined;
+      document.addEventListener('astro:after-swap', () => {
+        try { document.documentElement.dataset.theme = localStorage.getItem('acm-theme') || (matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark'); } catch {}
+      });
+      document.addEventListener('astro:page-load', () => {
+        cleanup?.abort(); cleanup = new AbortController(); const { signal } = cleanup;
+        initializeLanguage();
+        const menu = document.querySelector<HTMLButtonElement>('.menu-toggle')!;
+        const nav = document.querySelector('#navigation')!;
+        // Client-side transitions are used for SIG cards and their return link;
+        // other sections keep their normal page lifecycle, including the form.
+        document.querySelectorAll<HTMLAnchorElement>('a[href]').forEach(link => {
+          if (link.origin === location.origin && !link.hash && !link.matches('.group-card, .sig-back')) link.setAttribute('data-astro-reload', '');
+        });
+        menu.addEventListener('click', () => { const open = menu.getAttribute('aria-expanded') !== 'true'; menu.setAttribute('aria-expanded', String(open)); nav.classList.toggle('open', open); }, { signal });
+        document.addEventListener('keydown', event => { if (event.key === 'Escape') { menu.setAttribute('aria-expanded', 'false'); nav.classList.remove('open'); } }, { signal });
+        const root = document.documentElement;
+        const themeButton = document.querySelector<HTMLButtonElement>('.theme-toggle')!;
+        const updateThemeLabel = () => { themeButton.setAttribute('aria-label', t(root.dataset.theme === 'dark' ? 'Cambiar a modo claro' : 'Cambiar a modo oscuro')); themeButton.setAttribute('aria-pressed', String(root.dataset.theme === 'light')); document.querySelector('meta[name="theme-color"]')?.setAttribute('content', root.dataset.theme === 'light' ? '#f6f8fc' : '#101214'); };
+        updateThemeLabel(); document.addEventListener('languagechange', updateThemeLabel, { signal });
+        themeButton.addEventListener('click', async () => {
+          if (themeButton.disabled) return;
+          const next = root.dataset.theme === 'dark' ? 'light' : 'dark';
+          const apply = () => { root.dataset.theme = next; try { localStorage.setItem('acm-theme', next); } catch {} updateThemeLabel(); };
+          if (!document.startViewTransition || matchMedia('(prefers-reduced-motion: reduce)').matches) { apply(); return; }
+          themeButton.disabled = true; root.classList.add('theme-transition');
+          const box = themeButton.getBoundingClientRect(); const x = box.left + box.width / 2; const y = box.top + box.height / 2;
+          const radius = Math.hypot(Math.max(x, innerWidth - x), Math.max(y, innerHeight - y));
+          try { const transition = document.startViewTransition(apply); await transition.ready; await root.animate({ clipPath: [`circle(0px at ${x}px ${y}px)`, `circle(${radius}px at ${x}px ${y}px)`] }, { duration: 720, easing: 'cubic-bezier(.22,.7,.2,1)', pseudoElement: '::view-transition-new(root)', fill: 'both' }).finished; await transition.finished; } finally { themeButton.disabled = false; root.classList.remove('theme-transition'); }
+        }, { signal });
       });
     </script>
   </body>
